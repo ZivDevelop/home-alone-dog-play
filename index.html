@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Alone Dog</title>
+<meta name="description" content="Home Alone Dog: a 3D browser game where you play a golden retriever left alone for eight hours in a modern apartment. Wreck the place for points, then hide the evidence before your human gets home.">
+<style>
+  :root { --ink: #fff8ec; --gold: #f2b552; --bad: #ff6b5b; --ok: #8fe3a6; --panel: rgba(18, 14, 10, 0.62); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1612; color: var(--ink); font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; user-select: none; -webkit-user-select: none; }
+  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: crosshair; }
+  .hud { position: fixed; pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,0.55); }
+  #tl { top: 18px; left: 22px; }
+  #score { font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1; font-variant-numeric: tabular-nums; }
+  #score.bump { animation: bump 0.25s ease-out; }
+  @keyframes bump { 0% { transform: scale(1.18); color: var(--gold); } 100% { transform: scale(1); } }
+  #combo { font-size: 20px; font-weight: 800; color: var(--gold); margin-top: 4px; opacity: 0; transition: opacity .2s; }
+  #tr { top: 18px; right: 22px; text-align: right; }
+  #clock { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #clocklab { font-size: 14px; opacity: 0.85; }
+  #stamwrap { margin-top: 10px; width: 150px; height: 6px; border-radius: 4px; background: rgba(255,255,255,0.18); margin-left: auto; overflow: hidden; transition: opacity .3s; }
+  #stam { height: 100%; width: 100%; background: linear-gradient(90deg, #f6d38a, var(--gold)); }
+  #stamlab { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+  #prompt { bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 16px; white-space: nowrap; background: var(--panel); padding: 9px 16px; border-radius: 22px; backdrop-filter: blur(6px); }
+  #prompt:empty { display: none; }
+  kbd { display: inline-block; font: inherit; font-size: 13px; font-weight: 800; padding: 1px 7px; border-radius: 6px; background: rgba(255,255,255,0.92); color: #2a2118; text-shadow: none; margin-right: 3px; }
+  .ok { color: var(--ok); font-weight: 800; }
+  #evcount { top: 92px; left: 22px; font-size: 18px; font-weight: 800; display: none; }
+  body[data-phase="panic"] #evcount { display: block; }
+  #evcount.good { color: var(--ok); } #evcount.sus { color: var(--gold); } #evcount.bad { color: var(--bad); }
+  body[data-phase="title"] .hud, body[data-phase="results"] .hud, body[data-phase="reveal"] .hud { display: none; }
+  #pops { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .pop { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; text-shadow: 0 2px 6px rgba(0,0,0,0.7); }
+  .pop b { display: block; font-size: 26px; color: var(--gold); font-weight: 900; }
+  .pop span { font-size: 14px; font-weight: 700; }
+  #banner { position: fixed; top: 22%; left: 50%; transform: translate(-50%, -10px); text-align: center; opacity: 0; transition: opacity .4s, transform .4s; pointer-events: none; text-shadow: 0 3px 14px rgba(0,0,0,0.7); width: min(92vw, 720px); }
+  #banner.show { opacity: 1; transform: translate(-50%, 0); }
+  #banner h2 { margin: 0; font-size: 52px; font-weight: 900; letter-spacing: -1px; }
+  #banner p { margin: 8px 0 0; font-size: 19px; font-weight: 600; }
+  #banner.panic h2 { color: var(--bad); }
+  .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #title { background: linear-gradient(90deg, rgba(20,14,8,0.82) 0%, rgba(20,14,8,0.55) 45%, rgba(20,14,8,0) 75%); justify-content: flex-start; padding-left: 7vw; transition: opacity .6s; }
+  #title.hide { opacity: 0; pointer-events: none; }
+  .card { max-width: 470px; }
+  #title h1 { font-size: 70px; line-height: 0.92; margin: 0 0 12px; font-weight: 900; letter-spacing: -2px; }
+  #title h1 em { font-style: normal; color: var(--gold); }
+  #title .lede { font-size: 18px; line-height: 1.45; margin: 0 0 22px; opacity: 0.92; }
+  .controls { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 14.5px; margin-bottom: 24px; align-items: center; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  #play, #again { font-size: 22px; font-weight: 900; padding: 15px 38px; border-radius: 40px; background: var(--gold); color: #24180a; box-shadow: 0 8px 30px rgba(242,181,82,0.35); transition: transform .12s; }
+  #play:hover, #again:hover { transform: scale(1.04); }
+  .q { margin-top: 18px; font-size: 13px; opacity: 0.85; display: flex; gap: 6px; align-items: center; }
+  .q button { padding: 4px 10px; border-radius: 12px; background: rgba(255,255,255,0.12); color: var(--ink); font-size: 13px; }
+  .q button.on { background: rgba(255,255,255,0.85); color: #24180a; font-weight: 800; }
+  #besttitle { margin-top: 10px; font-size: 14px; color: var(--gold); font-weight: 700; }
+  #results { overflow-y: auto; align-items: flex-start; padding: 24px 0; }
+  #pause, #results { display: none; background: rgba(15,11,8,0.72); backdrop-filter: blur(4px); }
+  #pause.show, #results.show { display: flex; }
+  #pause .card { text-align: center; }
+  #resume { font-size: 20px; font-weight: 900; padding: 12px 30px; border-radius: 30px; background: var(--gold); color: #24180a; }
+  #results .card { max-width: 900px; width: 92vw; text-align: center; margin: auto; }
+  #r-title { font-size: 72px; font-weight: 900; margin: 0; letter-spacing: -2px; }
+  #results.good #r-title { color: var(--ok); } #results.sus #r-title { color: var(--gold); } #results.busted #r-title { color: var(--bad); }
+  #r-line { font-size: 19px; margin: 4px 0 18px; }
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .ba figure { margin: 0; position: relative; }
+  .ba img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; display: block; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .ba figcaption { position: absolute; top: 10px; left: 12px; font-weight: 900; font-size: 15px; background: var(--panel); padding: 3px 10px; border-radius: 10px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; text-align: left; margin-bottom: 20px; }
+  .cols h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.7; }
+  .cols ul, .cols ol { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.5; }
+  .tally { font-size: 16px; line-height: 1.7; }
+  .tally b { font-variant-numeric: tabular-nums; }
+  .tally .big { font-size: 30px; font-weight: 900; color: var(--gold); }
+  #r-hi { font-size: 14px; color: var(--gold); font-weight: 700; }
+  #todo { top: 132px; left: 22px; font-size: 14.5px; background: var(--panel); padding: 10px 14px 11px; border-radius: 14px; backdrop-filter: blur(6px); min-width: 230px; }
+  body[data-phase="panic"] #todo { top: 124px; }
+  #todo h4, #daycard h4 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.4px; opacity: 0.75; }
+  .todo { list-style: none; margin: 0; padding: 0; }
+  .todo li { display: flex; gap: 8px; align-items: baseline; line-height: 1.55; }
+  .todo li::before { content: ''; flex: none; width: 11px; height: 11px; border-radius: 3px; border: 2px solid rgba(255,255,255,0.75); transform: translateY(1px); }
+  .todo li.done { color: var(--ok); }
+  .todo li.done::before { background: var(--ok); border-color: var(--ok); }
+  .todo li.missed { opacity: 0.55; }
+  .todo li .b { margin-left: auto; padding-left: 10px; color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .todo li .end { font-size: 11px; opacity: 0.7; }
+  #ownerhint { top: 124px; left: 270px; font-size: 13px; opacity: 0.85; max-width: 300px; display: none; }
+  #toast { position: fixed; bottom: 96px; left: 50%; transform: translate(-50%, 8px) scale(0.96); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; background: rgba(28, 54, 34, 0.86); border: 2px solid var(--ok); padding: 10px 22px; border-radius: 30px; font-size: 20px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+  #toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  #toast b { color: var(--gold); margin-left: 8px; }
+  #daycard { position: absolute; right: 4vw; top: 50%; transform: translateY(-50%); width: 360px; background: rgba(20,14,8,0.74); backdrop-filter: blur(8px); border-radius: 18px; padding: 18px 20px; font-size: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); max-height: 94vh; overflow-y: auto; }
+  #daycard .day { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 8px; }
+  #daycard .who { margin-bottom: 14px; line-height: 1.4; }
+  #daycard .who b { color: var(--gold); }
+  #daycard section { margin-top: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { padding: 5px 10px; border-radius: 12px; background: rgba(255,255,255,0.12); color: var(--ink); font-size: 13px; }
+  .chips button.on { background: rgba(255,255,255,0.88); color: #24180a; font-weight: 800; }
+  .chips button:disabled { opacity: 0.45; cursor: default; }
+  #practice { display: block; margin-top: 12px; padding: 7px 16px; border-radius: 20px; background: rgba(255,255,255,0.14); color: var(--ink); font-size: 14px; font-weight: 700; }
+  #practice:hover { background: rgba(255,255,255,0.24); }
+  .ponly, #testbadge { display: none; }
+  body.practice .ponly { display: block; }
+  body.practice .nopractice { display: none; }
+  body.practice #daycard .day { color: var(--gold); }
+  #d-goalpick select { display: block; width: 100%; margin: 0 0 6px; padding: 6px 8px; border-radius: 10px; border: 0; background: rgba(255,255,255,0.12); color: var(--ink); font: inherit; font-size: 13px; }
+  #d-goalpick select option { color: #222; }
+  #d-reroll { padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,0.88); color: #24180a; font-size: 13px; font-weight: 800; }
+  body.practice #testbadge { display: block; position: fixed; left: 22px; top: 252px; padding: 5px 11px; border-radius: 10px; background: rgba(242,181,82,0.9); color: #24180a; font-size: 12.5px; font-weight: 800; }
+  body.practice:not([data-phase="chaos"]) #testbadge { display: none; }
+  body.practice #testbadge kbd { background: rgba(0,0,0,0.15); }
+  .chips button .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .sub { font-size: 12px; opacity: 0.8; margin-top: 5px; min-height: 15px; }
+  .bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.15); overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f6d38a, var(--gold)); }
+  #r-unlock { display: none; margin: -6px auto 14px; padding: 8px 18px; border-radius: 24px; background: rgba(242,181,82,0.18); border: 2px solid var(--gold); color: var(--gold); font-weight: 900; font-size: 18px; width: fit-content; }
+  #r-unlock.show { display: block; }
+  #r-prog { max-width: 520px; margin: 0 auto 18px; font-size: 14px; text-align: center; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: #1a1612; }
+  .cols.four { grid-template-columns: 1.1fr 1.1fr 1fr 0.9fr; }
+  @media (max-width: 1100px) { #daycard { position: static; transform: none; width: auto; margin-top: 18px; max-height: none; } #title { overflow-y: auto; align-items: flex-start; padding-top: 4vh; } #title .card { max-width: 520px; } }
+  @media (max-width: 760px) { #title h1 { font-size: 48px; } .cols, .cols.four { grid-template-columns: 1fr; } #r-title { font-size: 54px; } }
+</style>
+</head>
+<body data-phase="title">
+<canvas id="c" tabindex="0"></canvas>
+<div id="pops"></div>
+
+<div class="hud" id="tl"><div id="score">0</div><div id="combo"></div></div>
+<div class="hud" id="evcount"></div>
+<div class="hud" id="tr"><div id="clock">9:00 AM</div><div id="clocklab"></div><div id="stamwrap"><div id="stam"></div></div><div id="stamlab">zoomies</div></div>
+<div class="hud" id="prompt"></div>
+<div class="hud" id="testbadge">Test mode · <kbd>P</kbd> skip to 5 PM</div>
+<div class="hud" id="todo"><h4>Today's to-do</h4><ul class="todo" id="todolist"></ul></div>
+<div class="hud" id="ownerhint"></div>
+<div id="toast"></div>
+<div id="banner"><h2></h2><p></p></div>
+
+<div class="screen" id="title">
+  <div class="card">
+    <h1>Home<br>Alone <em>Dog</em></h1>
+    <p class="lede">Your human just left for work. You have eight hours, a very long tongue and absolutely no supervision. Wreck the apartment for points, then hide the evidence before 5:00 PM.</p>
+    <div class="controls">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move (mouse to look around)</span>
+      <span><kbd>Shift</kbd></span><span>Zoomies (slippery on wood and tile)</span>
+      <span><kbd>Space</kbd></span><span>Jump onto furniture</span>
+      <span><kbd>Left click</kbd></span><span>Grab with your mouth, drop, or paw swipe</span>
+      <span><kbd>Right click</kbd></span><span>Bark</span>
+      <span><kbd>E</kbd></span><span>Hold to chew, dig or lick things clean</span>
+      <span><kbd>C</kbd></span><span>Sit and look innocent</span>
+      <span><kbd>Esc</kbd> <kbd>M</kbd></span><span>Pause, mute</span>
+    </div>
+    <button id="play">Play</button>
+    <button id="practice">Test mode</button>
+    <div class="q">Graphics <button data-q="high">High</button><button data-q="medium">Medium</button><button data-q="low">Low</button></div>
+    <div id="besttitle"></div>
+    <div id="daycard">
+      <div class="day" id="d-day">Day 1</div>
+      <div class="who" id="d-who"></div>
+      <section class="ponly"><h4>Who comes home</h4><div class="chips" id="d-owners"></div></section>
+      <section class="ponly"><h4>Pick the to-dos</h4><div id="d-goalpick"></div></section>
+      <section class="ponly"><h4>Home</h4><div class="chips"><button class="on">City apartment</button></div><div class="sub">More homes are on the way.</div></section>
+      <div class="nopractice"><h4>Today's to-do</h4>
+      <ul class="todo" id="d-todo"></ul></div>
+      <section><h4>Your dog</h4><div class="chips" id="d-breeds"></div><div class="sub" id="d-breedsub"></div></section>
+      <section><h4>Collar</h4><div class="chips" id="d-collars"></div></section>
+      <section><h4>Tricks</h4><div class="chips" id="d-perks"></div><div class="sub" id="d-perksub"></div></section>
+      <section class="nopractice"><h4>Lifetime score</h4><div id="d-bank"></div><div class="bar"><i id="d-bar"></i></div><div class="sub" id="d-next"></div></section>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="pause"><div class="card"><h2 style="font-size:44px;margin:0 0 18px">Paused</h2><button id="resume">Back to the chaos</button></div></div>
+
+<div class="screen" id="results">
+  <div class="card">
+    <h1 id="r-title">Good Boy</h1>
+    <div id="r-line"></div>
+    <div class="ba"><figure><img id="r-before" alt="The apartment at 9 AM"><figcaption>9:00 AM</figcaption></figure><figure><img id="r-after" alt="The apartment at 5 PM"><figcaption>5:00 PM</figcaption></figure></div>
+    <div id="r-unlock"></div>
+    <div class="cols four">
+      <div><h3 id="r-evh">Your human noticed</h3><ul id="r-ev"></ul></div>
+      <div><h3>Today's to-do</h3><ul class="todo" id="r-todo"></ul></div>
+      <div><h3>Best moments</h3><ol id="r-best"></ol></div>
+      <div class="tally"><h3>Score</h3>Chaos <b id="r-chaos"></b><br>Suspicion <b id="r-sus"></b><br>Alibi bonus <b id="r-mult"></b><br>To-do bonus <b id="r-bonus"></b><br><span class="big" id="r-final"></span><br><span id="r-hi"></span></div>
+    </div>
+    <div id="r-prog"></div>
+    <button id="again">Another day alone</button>
+  </div>
+</div>
+
+<div id="loading">Fetching the dog…</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

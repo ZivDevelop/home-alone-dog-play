@@ -48,7 +48,7 @@
   #title .lede { font-size: 18px; line-height: 1.45; margin: 0 0 22px; opacity: 0.92; }
   .controls { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 14.5px; margin-bottom: 24px; align-items: center; }
   button { font: inherit; cursor: pointer; border: 0; }
-  #play, #again { font-size: 22px; font-weight: 900; padding: 15px 38px; border-radius: 40px; background: var(--gold); color: #24180a; box-shadow: 0 8px 30px rgba(242,181,82,0.35); transition: transform .12s; }
+  #play, #again, #resume { font-size: 22px; font-weight: 900; padding: 15px 38px; border-radius: 40px; background: var(--gold); color: #24180a; box-shadow: 0 8px 30px rgba(242,181,82,0.35); transition: transform .12s; }
   #play:hover, #again:hover { transform: scale(1.04); }
   .q { margin-top: 18px; font-size: 13px; opacity: 0.85; display: flex; gap: 6px; align-items: center; }
   .q button { padding: 4px 10px; border-radius: 12px; background: rgba(255,255,255,0.12); color: var(--ink); font-size: 13px; }
@@ -58,7 +58,6 @@
   #pause, #results { display: none; background: rgba(15,11,8,0.72); backdrop-filter: blur(4px); }
   #pause.show, #results.show { display: flex; }
   #pause .card { text-align: center; }
-  #resume { font-size: 20px; font-weight: 900; padding: 12px 30px; border-radius: 30px; background: var(--gold); color: #24180a; }
   #results .card { max-width: 900px; width: 92vw; text-align: center; margin: auto; }
   #r-title { font-size: 72px; font-weight: 900; margin: 0; letter-spacing: -2px; }
   #results.good #r-title { color: var(--ok); } #results.sus #r-title { color: var(--gold); } #results.busted #r-title { color: var(--bad); }
@@ -98,8 +97,6 @@
   .chips button { padding: 5px 10px; border-radius: 12px; background: rgba(255,255,255,0.12); color: var(--ink); font-size: 13px; }
   .chips button.on { background: rgba(255,255,255,0.88); color: #24180a; font-weight: 800; }
   .chips button:disabled { opacity: 0.45; cursor: default; }
-  #practice { display: block; margin-top: 12px; padding: 7px 16px; border-radius: 20px; background: rgba(255,255,255,0.14); color: var(--ink); font-size: 14px; font-weight: 700; }
-  #practice:hover { background: rgba(255,255,255,0.24); }
   .ponly, #testbadge { display: none; }
   body.practice .ponly { display: block; }
   body.practice .nopractice { display: none; }
@@ -117,10 +114,41 @@
   #r-unlock { display: none; margin: -6px auto 14px; padding: 8px 18px; border-radius: 24px; background: rgba(242,181,82,0.18); border: 2px solid var(--gold); color: var(--gold); font-weight: 900; font-size: 18px; width: fit-content; }
   #r-unlock.show { display: block; }
   #r-prog { max-width: 520px; margin: 0 auto 18px; font-size: 14px; text-align: center; }
+  .mainbtns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 22px; }
+  .mainbtns.center { justify-content: center; }
+  .ghost { padding: 12px 20px; border-radius: 30px; background: rgba(255,255,255,0.13); color: var(--ink); font-size: 16px; font-weight: 800; border: 1.5px solid rgba(255,255,255,0.22); transition: background .15s, transform .12s; }
+  .ghost:hover { background: rgba(255,255,255,0.24); transform: translateY(-1px); }
+  .ghost.wide { display: block; width: 100%; margin-top: 10px; }
+  .mh { margin: 0 0 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.4px; opacity: 0.75; }
+  .maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 6px; }
+  .map { text-align: left; padding: 0; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,0.08); color: var(--ink); border: 2px solid transparent; transition: transform .12s, border-color .15s; }
+  .map:hover { transform: translateY(-2px); }
+  .map.on { border-color: var(--gold); box-shadow: 0 6px 24px rgba(242,181,82,0.25); }
+  .map .th { height: 58px; position: relative; }
+  .map .th::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40%; background: var(--fl); }
+  .map .nm { display: block; padding: 7px 9px 1px; font-weight: 900; font-size: 14px; }
+  .map .bl { display: block; padding: 0 9px 9px; font-size: 11.5px; opacity: 0.75; line-height: 1.3; min-height: 30px; }
+  .map[data-map="apartment"] .th { background: linear-gradient(180deg, #8fb6d8 0%, #c9d6e2 45%, #6d7f92 60%); --fl: linear-gradient(180deg, #b58a60, #8e6640); }
+  .map[data-map="beach"] .th { background: linear-gradient(180deg, #a9d8f2 0%, #dff1fb 30%, #2aa3b8 48%, #6fd0d0 58%); --fl: linear-gradient(180deg, #f1dfbd, #e3c99d); }
+  .map[data-map="cabin"] .th { background: linear-gradient(180deg, #9aa9bd 0%, #e9eef4 35%, #2c4a3a 48%, #f4f6f8 60%); --fl: linear-gradient(180deg, #8a5a3a, #5e3a24); }
+  .menu { background: rgba(24,18,12,0.86); border-radius: 22px; padding: 26px 28px; box-shadow: 0 16px 60px rgba(0,0,0,0.5); width: min(92vw, 380px); text-align: center; border: 1px solid rgba(255,255,255,0.08); }
+  .menu .kick { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--gold); font-weight: 800; }
+  .menu h2 { margin: 4px 0 6px; font-size: 34px; font-weight: 900; letter-spacing: -0.5px; }
+  .p-stats { font-size: 14px; opacity: 0.85; margin-bottom: 18px; line-height: 1.5; }
+  .menu #resume { width: 100%; }
+  #help { display: none; background: rgba(15,11,8,0.6); backdrop-filter: blur(6px); z-index: 5; }
+  #help.show { display: flex; }
+  .helpcard { width: min(94vw, 760px); text-align: left; }
+  .hgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 26px; margin: 14px 0 6px; }
+  .hgrid h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--gold); }
+  .hgrid .controls { margin-bottom: 0; font-size: 14px; }
+  .hp { font-size: 13.5px; line-height: 1.45; opacity: 0.88; margin: 0 0 8px; }
+  .hp.pad { margin: 12px 0 16px; opacity: 0.7; }
+  #helpclose { font-size: 18px; font-weight: 900; padding: 11px 30px; border-radius: 30px; background: var(--gold); color: #24180a; }
   #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: #1a1612; }
   .cols.four { grid-template-columns: 1.1fr 1.1fr 1fr 0.9fr; }
   @media (max-width: 1100px) { #daycard { position: static; transform: none; width: auto; margin-top: 18px; max-height: none; } #title { overflow-y: auto; align-items: flex-start; padding-top: 4vh; } #title .card { max-width: 520px; } }
-  @media (max-width: 760px) { #title h1 { font-size: 48px; } .cols, .cols.four { grid-template-columns: 1fr; } #r-title { font-size: 54px; } }
+  @media (max-width: 760px) { .hgrid { grid-template-columns: 1fr; } .maps { grid-template-columns: 1fr; } #title h1 { font-size: 48px; } .cols, .cols.four { grid-template-columns: 1fr; } #r-title { font-size: 54px; } }
 </style>
 </head>
 <body data-phase="title">
@@ -140,19 +168,14 @@
 <div class="screen" id="title">
   <div class="card">
     <h1>Home<br>Alone <em>Dog</em></h1>
-    <p class="lede">Your human just left for work. You have eight hours, a very long tongue and absolutely no supervision. Wreck the apartment for points, then hide the evidence before 5:00 PM.</p>
-    <div class="controls">
-      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move (mouse to look around)</span>
-      <span><kbd>Shift</kbd></span><span>Zoomies (slippery on wood and tile)</span>
-      <span><kbd>Space</kbd></span><span>Jump onto furniture</span>
-      <span><kbd>Left click</kbd></span><span>Grab with your mouth, drop, or paw swipe</span>
-      <span><kbd>Right click</kbd></span><span>Bark</span>
-      <span><kbd>E</kbd></span><span>Hold to chew, dig or lick things clean</span>
-      <span><kbd>C</kbd></span><span>Sit and look innocent</span>
-      <span><kbd>Esc</kbd> <kbd>M</kbd></span><span>Pause, mute</span>
+    <p class="lede" id="lede">Your human just left for work. You have eight hours, a very long tongue and absolutely no supervision. Wreck the place for points, then hide the evidence before 5:00 PM.</p>
+    <div class="mainbtns">
+      <button id="play">Play</button>
+      <button id="practice" class="ghost">Test mode</button>
+      <button id="helpbtn" class="ghost">How to play</button>
     </div>
-    <button id="play">Play</button>
-    <button id="practice">Test mode</button>
+    <h4 class="mh">Choose your home</h4>
+    <div class="maps" id="maps"></div>
     <div class="q">Graphics <button data-q="high">High</button><button data-q="medium">Medium</button><button data-q="low">Low</button></div>
     <div id="besttitle"></div>
     <div id="daycard">
@@ -160,7 +183,6 @@
       <div class="who" id="d-who"></div>
       <section class="ponly"><h4>Who comes home</h4><div class="chips" id="d-owners"></div></section>
       <section class="ponly"><h4>Pick the to-dos</h4><div id="d-goalpick"></div></section>
-      <section class="ponly"><h4>Home</h4><div class="chips"><button class="on">City apartment</button></div><div class="sub">More homes are on the way.</div></section>
       <div class="nopractice"><h4>Today's to-do</h4>
       <ul class="todo" id="d-todo"></ul></div>
       <section><h4>Your dog</h4><div class="chips" id="d-breeds"></div><div class="sub" id="d-breedsub"></div></section>
@@ -171,7 +193,41 @@
   </div>
 </div>
 
-<div class="screen" id="pause"><div class="card"><h2 style="font-size:44px;margin:0 0 18px">Paused</h2><button id="resume">Back to the chaos</button></div></div>
+<div class="screen" id="pause"><div class="card menu">
+  <div class="kick">Paused</div>
+  <h2 id="p-where">City apartment</h2>
+  <div class="p-stats" id="p-stats"></div>
+  <button id="resume">Back to the chaos</button>
+  <button class="ghost wide" id="p-help">How to play</button>
+  <button class="ghost wide" id="p-mute">Sound: on</button>
+  <button class="ghost wide" id="p-quit">Quit to menu</button>
+</div></div>
+
+<div class="screen" id="help"><div class="card menu helpcard">
+  <div class="kick">How to play</div>
+  <div class="hgrid">
+    <section><h4>Move</h4><div class="controls">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Run (mouse to look)</span>
+      <span><kbd>Shift</kbd></span><span>Zoomies, slippery on wood and tile</span>
+      <span><kbd>Space</kbd></span><span>Jump onto furniture</span>
+      <span><kbd>C</kbd></span><span>Sit and look innocent</span>
+    </div></section>
+    <section><h4>Mouth</h4><div class="controls">
+      <span><kbd>Left click</kbd></span><span>Bite: grab it, drop it, or snap at it</span>
+      <span><kbd>Shift</kbd>+<kbd>Click</kbd></span><span>Throw what you're holding</span>
+      <span><kbd>E</kbd> hold</span><span>Chew what's in your mouth, or lick up mess</span>
+      <span><kbd>Right click</kbd></span><span>Bark</span>
+    </div></section>
+    <section><h4>Paws</h4><div class="controls">
+      <span><kbd>Q</kbd></span><span>Paw scratch: knock things over</span>
+      <span><kbd>Q</kbd> hold</span><span>Dig the plant pot, scratch up the sofa or bed</span>
+    </div></section>
+    <section><h4>The day</h4><p class="hp">Wreck the place, then hide the evidence under furniture or in your bed before your human walks in. Listen for keys. Sometimes they come back early, or just pretend to.</p>
+      <div class="controls"><span><kbd>Esc</kbd> <kbd>M</kbd></span><span>Pause, mute</span></div></section>
+  </div>
+  <p class="hp pad">Gamepad: left stick move, A jump, X bite, Y chew, RB scratch, B bark.</p>
+  <button id="helpclose">Got it</button>
+</div></div>
 
 <div class="screen" id="results">
   <div class="card">
@@ -186,7 +242,7 @@
       <div class="tally"><h3>Score</h3>Chaos <b id="r-chaos"></b><br>Suspicion <b id="r-sus"></b><br>Alibi bonus <b id="r-mult"></b><br>To-do bonus <b id="r-bonus"></b><br><span class="big" id="r-final"></span><br><span id="r-hi"></span></div>
     </div>
     <div id="r-prog"></div>
-    <button id="again">Another day alone</button>
+    <div class="mainbtns center"><button id="again">Another day alone</button><button id="r-menu" class="ghost">Back to the menu</button></div>
   </div>
 </div>
 

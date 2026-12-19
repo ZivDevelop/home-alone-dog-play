@@ -48,7 +48,7 @@
   #title .lede { font-size: 18px; line-height: 1.45; margin: 0 0 22px; opacity: 0.92; }
   .controls { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 14.5px; margin-bottom: 24px; align-items: center; }
   button { font: inherit; cursor: pointer; border: 0; }
-  #play, #again, #resume { font-size: 22px; font-weight: 900; padding: 15px 38px; border-radius: 40px; background: var(--gold); color: #24180a; box-shadow: 0 8px 30px rgba(242,181,82,0.35); transition: transform .12s; }
+  #play, #again, #resume, #gc-go, #helpclose { font-size: 22px; font-weight: 900; padding: 15px 38px; border-radius: 40px; background: var(--gold); color: #24180a; box-shadow: 0 8px 30px rgba(242,181,82,0.35); transition: transform .12s; }
   #play:hover, #again:hover { transform: scale(1.04); }
   .q { margin-top: 18px; font-size: 13px; opacity: 0.85; display: flex; gap: 6px; align-items: center; }
   .q button { padding: 4px 10px; border-radius: 12px; background: rgba(255,255,255,0.12); color: var(--ink); font-size: 13px; }
@@ -136,6 +136,23 @@
   .menu h2 { margin: 4px 0 6px; font-size: 34px; font-weight: 900; letter-spacing: -0.5px; }
   .p-stats { font-size: 14px; opacity: 0.85; margin-bottom: 18px; line-height: 1.5; }
   .menu #resume { width: 100%; }
+  #goalcard { display: none; background: rgba(15,11,8,0.55); backdrop-filter: blur(5px); z-index: 4; }
+  #goalcard.show { display: flex; }
+  .goalcard { width: min(94vw, 520px); text-align: left; }
+  .goalcard h2 { text-align: left; }
+  .steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 12px; }
+  .steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; opacity: 0.95; }
+  .steps .n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #2a1a08; font-weight: 900; display: grid; place-items: center; }
+  .mults { display: flex; gap: 8px; margin: 6px 0 16px; flex-wrap: wrap; }
+  .mults span { padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-size: 13px; font-weight: 700; }
+  .mults .ok { color: var(--ok); } .mults .gold { color: var(--gold); } .mults .bad { color: var(--bad); }
+  .goalcard #gc-go { width: 100%; }
+  .hp.small { text-align: center; font-size: 12px; opacity: 0.6; margin-top: 8px; }
+  .winbox { margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; background: rgba(245,183,77,0.1); border: 1px solid rgba(245,183,77,0.3); font-size: 14px; line-height: 1.45; }
+  .winbox .ok { color: var(--ok); } .winbox .gold { color: var(--gold); } .winbox .bad { color: var(--bad); }
+  #goalline { top: 18px; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: rgba(20,14,9,0.55); font-size: 14px; font-weight: 700; white-space: nowrap; display: none; }
+  body[data-phase="chaos"] #goalline, body[data-phase="panic"] #goalline { display: block; }
+  body[data-phase="panic"] #goalline { background: rgba(120,30,20,0.7); }
   #help { display: none; background: rgba(15,11,8,0.6); backdrop-filter: blur(6px); z-index: 5; }
   #help.show { display: flex; }
   .helpcard { width: min(94vw, 760px); text-align: left; }
@@ -157,6 +174,7 @@
 
 <div class="hud" id="tl"><div id="score">0</div><div id="combo"></div></div>
 <div class="hud" id="evcount"></div>
+<div class="hud" id="goalline"></div>
 <div class="hud" id="tr"><div id="clock">9:00 AM</div><div id="clocklab"></div><div id="stamwrap"><div id="stam"></div></div><div id="stamlab">zoomies</div></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="testbadge">Test mode · <kbd>P</kbd> skip to 5 PM</div>
@@ -193,6 +211,19 @@
   </div>
 </div>
 
+<div class="screen" id="goalcard"><div class="card menu goalcard">
+  <div class="kick">How to win</div>
+  <h2>Wreck it. Don't get caught.</h2>
+  <ol class="steps">
+    <li><span class="n">1</span><div><b>Wreck the place for points</b><br>Break, chew, dig and knock things over. Chain mess together for combos. Do the to-do list for bonuses.</div></li>
+    <li><span class="n">2</span><div><b>Keys in the door: hide the evidence</b><br>You get <span id="gc-panic">40</span> seconds. Drop what's in your mouth, push mess under furniture or into your bed, lick up puddles.</div></li>
+    <li><span class="n">3</span><div><b>Sit (<kbd>C</kbd>) and look innocent</b><br>The less they notice, the bigger your final score.</div></li>
+  </ol>
+  <div class="mults" id="gc-mults"></div>
+  <button id="gc-go">Let's go</button>
+  <div class="hp small">Click, or press any key</div>
+</div></div>
+
 <div class="screen" id="pause"><div class="card menu">
   <div class="kick">Paused</div>
   <h2 id="p-where">City apartment</h2>
@@ -205,6 +236,7 @@
 
 <div class="screen" id="help"><div class="card menu helpcard">
   <div class="kick">How to play</div>
+  <div class="winbox"><b>How to win:</b> score as many chaos points as you can, then don't get caught. When the keys rattle, hide the mess and sit (<kbd>C</kbd>). If they notice nothing you're a <b class="ok">Good Boy</b> and your score is multiplied (×2 for most owners). A bit of mess makes you <b class="gold">Suspicious</b>. Too much and you're <b class="bad">Busted</b>, and your score is cut. The Suspicion number in the top left shows how it's going.</div>
   <div class="hgrid">
     <section><h4>Move</h4><div class="controls">
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Run (mouse to look)</span>

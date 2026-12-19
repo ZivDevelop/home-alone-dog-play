@@ -136,6 +136,18 @@
   .menu h2 { margin: 4px 0 6px; font-size: 34px; font-weight: 900; letter-spacing: -0.5px; }
   .p-stats { font-size: 14px; opacity: 0.85; margin-bottom: 18px; line-height: 1.5; }
   .menu #resume { width: 100%; }
+  #fps { position: fixed; right: 12px; bottom: 10px; z-index: 6; font: 700 12px/1 ui-monospace, Menlo, monospace; padding: 5px 8px; border-radius: 8px; background: rgba(0,0,0,0.45); color: #d8ffd8; display: none; pointer-events: none; }
+  .q #fpsbtn.on { background: rgba(143,227,166,0.9); color: #10240f; font-weight: 800; }
+  .dailycard { display: block; text-align: left; margin: 12px 0 4px; padding: 10px 14px; border-radius: 14px; background: rgba(143,227,166,0.12); border: 1px solid rgba(143,227,166,0.45); color: var(--ink); max-width: 470px; }
+  .dailycard:hover { background: rgba(143,227,166,0.2); }
+  .dailycard .dt { display: block; font-weight: 900; font-size: 16px; color: var(--ok); }
+  .dailycard .ds { display: block; font-size: 13px; opacity: 0.85; margin-top: 2px; }
+  #r-daily { display: none; margin: 10px auto 6px; padding: 12px 16px; border-radius: 14px; background: rgba(143,227,166,0.1); border: 1px solid rgba(143,227,166,0.4); max-width: 620px; }
+  #r-daily .dk { font-weight: 900; color: var(--ok); font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; }
+  #r-daily .dl { margin: 4px 0 8px; font-size: 15px; }
+  #r-share { font-weight: 800; padding: 8px 18px; border-radius: 20px; background: var(--ok); color: #10240f; }
+  .sharebox { margin-top: 8px; font-size: 13px; }
+  .sharebox textarea { display: block; width: 100%; margin-top: 6px; background: rgba(0,0,0,0.3); color: var(--ink); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 8px; font: 13px/1.4 inherit; resize: none; }
   #goalcard { display: none; background: rgba(15,11,8,0.55); backdrop-filter: blur(5px); z-index: 4; }
   #goalcard.show { display: flex; }
   .goalcard { width: min(94vw, 520px); text-align: left; }
@@ -175,6 +187,7 @@
 <div class="hud" id="tl"><div id="score">0</div><div id="combo"></div></div>
 <div class="hud" id="evcount"></div>
 <div class="hud" id="goalline"></div>
+<div id="fps"></div>
 <div class="hud" id="tr"><div id="clock">9:00 AM</div><div id="clocklab"></div><div id="stamwrap"><div id="stam"></div></div><div id="stamlab">zoomies</div></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="testbadge">Test mode · <kbd>P</kbd> skip to 5 PM</div>
@@ -192,9 +205,10 @@
       <button id="practice" class="ghost">Test mode</button>
       <button id="helpbtn" class="ghost">How to play</button>
     </div>
+    <button id="dailybtn" class="dailycard"><span class="dt">Daily day</span><span class="ds" id="daily-sub"></span></button>
     <h4 class="mh">Choose your home</h4>
     <div class="maps" id="maps"></div>
-    <div class="q">Graphics <button data-q="high">High</button><button data-q="medium">Medium</button><button data-q="low">Low</button></div>
+    <div class="q">Graphics <button data-q="auto" title="Adjusts detail to keep the game smooth">Auto</button><button data-q="high">High</button><button data-q="medium">Medium</button><button data-q="low">Low</button><button id="fpsbtn" title="Show the frame rate (or press the ` key)">FPS</button></div>
     <div id="besttitle"></div>
     <div id="daycard">
       <div class="day" id="d-day">Day 1</div>
@@ -255,7 +269,7 @@
       <span><kbd>Q</kbd> hold</span><span>Dig the plant pot, scratch up the sofa or bed</span>
     </div></section>
     <section><h4>The day</h4><p class="hp">Wreck the place, then hide the evidence under furniture or in your bed before your human walks in. Listen for keys. Sometimes they come back early, or just pretend to.</p>
-      <div class="controls"><span><kbd>Esc</kbd> <kbd>M</kbd></span><span>Pause, mute</span></div></section>
+      <div class="controls"><span><kbd>Esc</kbd> <kbd>M</kbd></span><span>Pause, mute</span><span><kbd>`</kbd></span><span>Show the frame rate</span></div></section>
   </div>
   <p class="hp pad">Gamepad: left stick move, A jump, X bite, Y chew, RB scratch, B bark.</p>
   <button id="helpclose">Got it</button>
@@ -265,6 +279,7 @@
   <div class="card">
     <h1 id="r-title">Good Boy</h1>
     <div id="r-line"></div>
+    <div id="r-daily"></div>
     <div class="ba"><figure><img id="r-before" alt="The apartment at 9 AM"><figcaption>9:00 AM</figcaption></figure><figure><img id="r-after" alt="The apartment at 5 PM"><figcaption>5:00 PM</figcaption></figure></div>
     <div id="r-unlock"></div>
     <div class="cols four">
